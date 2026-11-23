@@ -47,6 +47,23 @@
             "placeholder": "",
             "prepend": "",
             "append": ""
+        },
+        {
+            "key": "field_vendor_url",
+            "label": "Vendor Website",
+            "name": "vendor_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "Vendor's website (full address, e.g. https://example.com). Used to link the logo in vendor banners.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "https://"
         }
     ],
     "location": [

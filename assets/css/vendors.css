@@ -1,0 +1,76 @@
+/* [fpc_vendors] banner. Plain CSS, no build step. Uses --fpc-* tokens from catalog.css when present. */
+.fpc-vendors {
+    --fpc-vendors-logo-h: 56px;
+    margin: 2rem 0;
+}
+.fpc-vendors__heading {
+    text-align: center;
+    margin: 0 0 1.25rem;
+    color: var(--fpc-teal, #003e52);
+}
+.fpc-vendors__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem 3rem;
+}
+.fpc-vendors--grid .fpc-vendors__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1.5rem;
+}
+.fpc-vendors--grid .fpc-vendors__item {
+    background: var(--fpc-bg-light, #f2efe9);
+    border-radius: 6px;
+    padding: 1.25rem 1rem;
+}
+.fpc-vendors__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    color: inherit;
+    text-decoration: none;
+}
+a.fpc-vendors__link:hover .fpc-vendors__name,
+a.fpc-vendors__link:focus-visible .fpc-vendors__name {
+    color: var(--fpc-primary, #4D7B29);
+}
+a.fpc-vendors__link:focus-visible {
+    outline: 2px solid var(--fpc-primary, #4D7B29);
+    outline-offset: 4px;
+}
+.fpc-vendors__logo {
+    display: block;
+    height: var(--fpc-vendors-logo-h);
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+}
+.fpc-vendors--gray .fpc-vendors__logo {
+    filter: grayscale(1);
+    opacity: 0.75;
+}
+.fpc-vendors--gray .fpc-vendors__link:hover .fpc-vendors__logo,
+.fpc-vendors--gray .fpc-vendors__link:focus-visible .fpc-vendors__logo {
+    filter: none;
+    opacity: 1;
+}
+.fpc-vendors__name {
+    font-weight: 600;
+    color: var(--fpc-teal, #003e52);
+}
+.fpc-vendors__caption {
+    font-size: 0.85rem;
+    color: var(--fpc-secondary, #6c757d);
+}
+@media (max-width: 600px) {
+    .fpc-vendors { --fpc-vendors-logo-h: 44px; }
+    .fpc-vendors__list { gap: 1.25rem 2rem; }
+}

@@ -76,10 +76,9 @@ if ($ingredient_id) :
 
     $vendor_items = array();
     foreach ($vendor_terms as $vt) {
-        $logo = function_exists('get_field') ? get_field('vendor_logo', 'fpc_vendor_' . $vt->term_id) : null;
-        $text = function_exists('get_field') ? get_field('vendor_text', 'fpc_vendor_' . $vt->term_id) : '';
-        if (! empty($logo['url']) || ! empty($text)) {
-            $vendor_items[] = array('logo' => $logo, 'text' => $text, 'name' => $vt->name);
+        $vd = FPC_Vendors::get_term_data($vt);
+        if (! empty($vd['logo']['url']) || ! empty($vd['text'])) {
+            $vendor_items[] = array('logo' => $vd['logo'], 'text' => $vd['text'], 'name' => $vd['name']);
         }
     }
 

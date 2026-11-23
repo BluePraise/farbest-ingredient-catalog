@@ -64,6 +64,7 @@ class Farbest_Product_Catalog {
         require_once FPC_PLUGIN_DIR . 'includes/class-acf-fields.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-icons.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-contact-form.php';
+        require_once FPC_PLUGIN_DIR . 'includes/class-vendors.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-email-routing.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-template-loader.php';
 
@@ -172,6 +173,9 @@ class Farbest_Product_Catalog {
 
         // Initialize contact form
         FPC_Contact_Form::init();
+
+        // Vendor banner shortcode
+        FPC_Vendors::init();
 
         // Initialize email routing
         FPC_Email_Routing::init();
