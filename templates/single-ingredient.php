@@ -72,13 +72,13 @@ if ($ingredient_id) :
     $sourcing            = get_field('product_sourcing');
     $product_sheet       = get_field('product_sheet');
     $product_description = get_field('product_description');
-    // ── Vendor items: logo + caption text ───────────────────────────────────
+    // ── Vendor items: logo + tagline ───────────────────────────────────
 
     $vendor_items = array();
     foreach ($vendor_terms as $vt) {
         $vd = FPC_Vendors::get_term_data($vt);
-        if (! empty($vd['logo']['url']) || ! empty($vd['text'])) {
-            $vendor_items[] = array('logo' => $vd['logo'], 'text' => $vd['text'], 'name' => $vd['name']);
+        if (! empty($vd['logo']['url']) || ! empty($vd['tagline'])) {
+            $vendor_items[] = array('logo' => $vd['logo'], 'text' => $vd['tagline'], 'name' => $vd['name']);
         }
     }
 
@@ -322,7 +322,7 @@ if ($ingredient_id) :
 
             </div><!-- .ingredient-tabs -->
 
-            <!-- Vendors: logo + caption text -->
+            <!-- Vendors: logo + tagline -->
 
             <?php if (! empty($vendor_items)) : ?>
                 <div class="ingredient-vendors">
