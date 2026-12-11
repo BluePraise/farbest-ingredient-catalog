@@ -1,14 +1,14 @@
-/* [fpc_vendors] banner. Plain CSS, no build step. Uses --fpc-* tokens from catalog.css when present. */
-.fpc-vendors {
-    --fpc-vendors-logo-h: 56px;
+/* [fpc_suppliers] banner. Plain CSS, no build step. Uses --fpc-* tokens from catalog.css when present. */
+.fpc-suppliers {
+    --fpc-suppliers-logo-h: 56px;
     margin: 2rem 0;
 }
-.fpc-vendors__heading {
+.fpc-suppliers__heading {
     text-align: center;
     margin: 0 0 1.25rem;
     color: var(--fpc-teal, #003e52);
 }
-.fpc-vendors__list {
+.fpc-suppliers__list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -18,17 +18,17 @@
     justify-content: center;
     gap: 1.5rem 3rem;
 }
-.fpc-vendors--grid .fpc-vendors__list {
+.fpc-suppliers--grid .fpc-suppliers__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 1.5rem;
 }
-.fpc-vendors--grid .fpc-vendors__item {
+.fpc-suppliers--grid .fpc-suppliers__item {
     background: var(--fpc-bg-light, #f2efe9);
     border-radius: 6px;
     padding: 1.25rem 1rem;
 }
-.fpc-vendors__link {
+.fpc-suppliers__link {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -37,76 +37,76 @@
     color: inherit;
     text-decoration: none;
 }
-a.fpc-vendors__link:hover .fpc-vendors__name,
-a.fpc-vendors__link:focus-visible .fpc-vendors__name {
+a.fpc-suppliers__link:hover .fpc-suppliers__name,
+a.fpc-suppliers__link:focus-visible .fpc-suppliers__name {
     color: var(--fpc-primary, #4D7B29);
 }
-a.fpc-vendors__link:focus-visible {
+a.fpc-suppliers__link:focus-visible {
     outline: 2px solid var(--fpc-primary, #4D7B29);
     outline-offset: 4px;
 }
-.fpc-vendors__logo {
+.fpc-suppliers__logo {
     display: block;
-    height: var(--fpc-vendors-logo-h);
+    height: var(--fpc-suppliers-logo-h);
     width: auto;
     max-width: 180px;
     object-fit: contain;
     transition: filter 0.2s ease, opacity 0.2s ease;
 }
-.fpc-vendors--gray .fpc-vendors__logo {
+.fpc-suppliers--gray .fpc-suppliers__logo {
     filter: grayscale(1);
     opacity: 0.75;
 }
-.fpc-vendors--gray .fpc-vendors__link:hover .fpc-vendors__logo,
-.fpc-vendors--gray .fpc-vendors__link:focus-visible .fpc-vendors__logo {
+.fpc-suppliers--gray .fpc-suppliers__link:hover .fpc-suppliers__logo,
+.fpc-suppliers--gray .fpc-suppliers__link:focus-visible .fpc-suppliers__logo {
     filter: none;
     opacity: 1;
 }
-.fpc-vendors__name {
+.fpc-suppliers__name {
     font-weight: 600;
     color: var(--fpc-teal, #003e52);
 }
-.fpc-vendors__tagline {
+.fpc-suppliers__tagline {
     font-size: 0.85rem;
     color: var(--fpc-secondary, #6c757d);
 }
 /* Description sits under the logo; the strip layout keeps items narrow so it wraps. */
-.fpc-vendors__description {
+.fpc-suppliers__description {
     margin-top: 0.75rem;
     font-size: 0.9rem;
     line-height: 1.5;
     text-align: left;
     color: var(--fpc-cta-text, #1f2f36);
 }
-.fpc-vendors__description p { margin: 0 0 0.6em; }
-.fpc-vendors__description p:last-child { margin-bottom: 0; }
-.fpc-vendors--strip .fpc-vendors__item:has(.fpc-vendors__description) {
+.fpc-suppliers__description p { margin: 0 0 0.6em; }
+.fpc-suppliers__description p:last-child { margin-bottom: 0; }
+.fpc-suppliers--strip .fpc-suppliers__item:has(.fpc-suppliers__description) {
     flex: 1 1 260px;
     max-width: 380px;
     align-self: flex-start;
 }
 /* ---- layout="cards": logo above a dark card (client mockup) ---- */
-.fpc-vendors--cards .fpc-vendors__list {
+.fpc-suppliers--cards .fpc-suppliers__list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
     gap: 3rem 1.5rem;
 }
-.fpc-vendors--cards .fpc-vendors__item {
+.fpc-suppliers--cards .fpc-suppliers__item {
     display: flex;
     flex-direction: column;
     gap: 1rem;
 }
-.fpc-vendors--cards .fpc-vendors__link {
-    min-height: calc(var(--fpc-vendors-logo-h) + 2rem);
+.fpc-suppliers--cards .fpc-suppliers__link {
+    min-height: calc(var(--fpc-suppliers-logo-h) + 2rem);
     justify-content: center;
 }
-.fpc-vendors--cards .fpc-vendors__logo {
-    --fpc-vendors-logo-h: 80px;
+.fpc-suppliers--cards .fpc-suppliers__logo {
+    --fpc-suppliers-logo-h: 80px;
     height: 80px;
     max-width: 100%;
 }
-.fpc-vendors__card {
+.fpc-suppliers__card {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -118,37 +118,37 @@ a.fpc-vendors__link:focus-visible {
     font-size: 0.95rem;
     line-height: 1.55;
 }
-.fpc-vendors__card .fpc-vendors__tagline {
+.fpc-suppliers__card .fpc-suppliers__tagline {
     margin: 0 0 0.75rem;
     color: #fff;
     font-weight: 600;
 }
-.fpc-vendors__card .fpc-vendors__description {
+.fpc-suppliers__card .fpc-suppliers__description {
     color: #fff;
     text-align: left;
     margin: 0;
     font-size: inherit;
     line-height: inherit;
 }
-.fpc-vendors__card .fpc-vendors__description p { margin: 0 0 1em; }
-.fpc-vendors__card .fpc-vendors__description p:last-child { margin-bottom: 0; }
-.fpc-vendors__url {
+.fpc-suppliers__card .fpc-suppliers__description p { margin: 0 0 1em; }
+.fpc-suppliers__card .fpc-suppliers__description p:last-child { margin-bottom: 0; }
+.fpc-suppliers__url {
     margin-top: auto;
     padding-top: 1rem;
     color: var(--fpc-cta, #b5b800);
     text-decoration: none;
     overflow-wrap: anywhere;
 }
-.fpc-vendors__url:hover,
-.fpc-vendors__url:focus-visible {
+.fpc-suppliers__url:hover,
+.fpc-suppliers__url:focus-visible {
     color: #fff;
     text-decoration: underline;
 }
 @media (max-width: 960px) {
-    .fpc-vendors--cards .fpc-vendors__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fpc-suppliers--cards .fpc-suppliers__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-    .fpc-vendors--cards .fpc-vendors__list { grid-template-columns: 1fr; }
-    .fpc-vendors { --fpc-vendors-logo-h: 44px; }
-    .fpc-vendors__list { gap: 1.25rem 2rem; }
+    .fpc-suppliers--cards .fpc-suppliers__list { grid-template-columns: 1fr; }
+    .fpc-suppliers { --fpc-suppliers-logo-h: 44px; }
+    .fpc-suppliers__list { gap: 1.25rem 2rem; }
 }

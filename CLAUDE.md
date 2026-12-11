@@ -24,7 +24,7 @@ The plugin is the **canonical** source for all ingredient data and filtering —
 | `fpc_claim` | `claim` | Flat | Label Claims (Gluten Free, Non-GMO, Vegan, etc.) |
 | `fpc_certification` | `certification` | Flat | Certifications (USDA Organic, Halal, Kosher, etc.) |
 | `fpc_application` | `application` | Flat | Application areas (Bakery, Dairy, Nutrition bars, etc.) |
-| `fpc_vendor` | — (no rewrite) | Flat | Vendors; each term carries a logo image + caption text via ACF |
+| `fpc_supplier` | — (no rewrite) | Flat | Suppliers; each term carries a logo image + caption text via ACF |
 
 ## REST API
 Base: `/wp-json/farbest/v1/`
@@ -90,7 +90,7 @@ browse grid and is still live.
 - `product_description` (wysiwyg)
 - `product_sheet` (file/pdf)
 - `product_applications` (taxonomy field → `fpc_application`, saves terms)
-- `product_vendors` (taxonomy field → `fpc_vendor`, saves terms; `add_term: false` — manage vendors via Ingredients → Vendors)
+- `product_suppliers` (taxonomy field → `fpc_supplier`, saves terms; `add_term: false` — manage suppliers via Ingredients → Suppliers)
 - `product_packaging` (textarea)
 - `display_order` (number)
 
@@ -109,9 +109,9 @@ reading only the block content is what broke the cards in 1.11.0.
 **Sales Rep Routing group:**
 - `rep_code_primary`, `rep_code_secondary`, `rep_notes`
 
-**Vendor Details group** (on `fpc_vendor` taxonomy terms):
-- `vendor_logo` (image field)
-- `vendor_text` (text, max 120 chars — caption beside the logo)
+**Supplier Details group** (on `fpc_supplier` taxonomy terms):
+- `supplier_logo` (image field)
+- `supplier_text` (text, max 120 chars — caption beside the logo)
 
 ## Contact / Email System
 - Shortcode `[fpc_contact_form product_id="123"]` renders inline form

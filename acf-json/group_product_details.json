@@ -66,12 +66,12 @@
             "multiple": 1
         },
         {
-            "key": "field_product_vendors",
-            "label": "Vendors",
-            "name": "product_vendors",
+            "key": "field_product_suppliers",
+            "label": "Suppliers",
+            "name": "product_suppliers",
             "aria-label": "",
             "type": "taxonomy",
-            "instructions": "Select the vendors for this ingredient. Manage vendors under Ingredients → Vendors.",
+            "instructions": "Select the suppliers for this ingredient. Manage suppliers under Ingredients → Suppliers.",
             "required": 0,
             "conditional_logic": false,
             "wrapper": {
@@ -79,7 +79,7 @@
                 "class": "",
                 "id": ""
             },
-            "taxonomy": "fpc_vendor",
+            "taxonomy": "fpc_supplier",
             "field_type": "checkbox",
             "allow_null": 1,
             "add_term": 0,
@@ -169,5 +169,5 @@
     "active": true,
     "description": "",
     "show_in_rest": false,
-    "modified": 1794499408
+    "modified": 1797015659
 }

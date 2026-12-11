@@ -3,7 +3,7 @@
  * Plugin Name: Farbest Product Catalog
  * Plugin URI: https://farbest.com
  * Description: Custom product catalog solution replacing WooCommerce with advanced filtering and contact form integration
- * Version: 1.13.0
+ * Version: 1.15.0
  * Author: BeckerGuerry
  * Author URI: https://beckerguerry.com
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('FPC_VERSION', '1.13.0');
+define('FPC_VERSION', '1.14.0');
 define('FPC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FPC_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('FPC_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -64,7 +64,8 @@ class Farbest_Product_Catalog {
         require_once FPC_PLUGIN_DIR . 'includes/class-acf-fields.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-icons.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-contact-form.php';
-        require_once FPC_PLUGIN_DIR . 'includes/class-vendors.php';
+        require_once FPC_PLUGIN_DIR . 'includes/class-suppliers.php';
+        require_once FPC_PLUGIN_DIR . 'includes/class-supplier-migration.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-email-routing.php';
         require_once FPC_PLUGIN_DIR . 'includes/class-template-loader.php';
 
@@ -174,8 +175,11 @@ class Farbest_Product_Catalog {
         // Initialize contact form
         FPC_Contact_Form::init();
 
-        // Vendor banner shortcode
-        FPC_Vendors::init();
+        // Supplier banner shortcode
+        FPC_Suppliers::init();
+
+        // One-time vendor -> supplier data migration (1.14.0)
+        FPC_Supplier_Migration::init();
 
         // Initialize email routing
         FPC_Email_Routing::init();

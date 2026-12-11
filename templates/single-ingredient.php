@@ -61,9 +61,9 @@ if ($ingredient_id) :
         $cert_terms = array();
     }
 
-    $vendor_terms = wp_get_post_terms($ingredient_id, 'fpc_vendor');
-    if (is_wp_error($vendor_terms) || ! is_array($vendor_terms)) {
-        $vendor_terms = array();
+    $supplier_terms = wp_get_post_terms($ingredient_id, 'fpc_supplier');
+    if (is_wp_error($supplier_terms) || ! is_array($supplier_terms)) {
+        $supplier_terms = array();
     }
 
     // ── ACF fields ───────────────────────────────────────────────────────────
@@ -72,13 +72,13 @@ if ($ingredient_id) :
     $sourcing            = get_field('product_sourcing');
     $product_sheet       = get_field('product_sheet');
     $product_description = get_field('product_description');
-    // ── Vendor items: logo + tagline ───────────────────────────────────
+    // ── Supplier items: logo + tagline ───────────────────────────────────
 
-    $vendor_items = array();
-    foreach ($vendor_terms as $vt) {
-        $vd = FPC_Vendors::get_term_data($vt);
+    $supplier_items = array();
+    foreach ($supplier_terms as $vt) {
+        $vd = FPC_Suppliers::get_term_data($vt);
         if (! empty($vd['logo']['url']) || ! empty($vd['tagline'])) {
-            $vendor_items[] = array('logo' => $vd['logo'], 'text' => $vd['tagline'], 'name' => $vd['name']);
+            $supplier_items[] = array('logo' => $vd['logo'], 'text' => $vd['tagline'], 'name' => $vd['name']);
         }
     }
 
@@ -322,21 +322,21 @@ if ($ingredient_id) :
 
             </div><!-- .ingredient-tabs -->
 
-            <!-- Vendors: logo + tagline -->
+            <!-- Suppliers: logo + tagline -->
 
-            <?php if (! empty($vendor_items)) : ?>
-                <div class="ingredient-vendors">
-                    <?php foreach ($vendor_items as $vi) : ?>
-                        <div class="ingredient-vendors__item">
+            <?php if (! empty($supplier_items)) : ?>
+                <div class="ingredient-suppliers">
+                    <?php foreach ($supplier_items as $vi) : ?>
+                        <div class="ingredient-suppliers__item">
                             <?php if (! empty($vi['logo']['url'])) : ?>
                                 <img
                                     src="<?php echo esc_url($vi['logo']['url']); ?>"
                                     alt="<?php echo esc_attr(! empty($vi['logo']['alt']) ? $vi['logo']['alt'] : $vi['name']); ?>"
-                                    class="ingredient-vendors__logo"
+                                    class="ingredient-suppliers__logo"
                                     loading="lazy">
                             <?php endif; ?>
                             <?php if (! empty($vi['text'])) : ?>
-                                <span class="ingredient-vendors__text"><?php echo esc_html($vi['text']); ?></span>
+                                <span class="ingredient-suppliers__text"><?php echo esc_html($vi['text']); ?></span>
                             <?php endif; ?>
                         </div>
                     <?php endforeach; ?>

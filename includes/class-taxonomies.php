@@ -17,7 +17,7 @@ class FPC_Taxonomies {
         self::register_claims();
         self::register_certifications();
         self::register_applications();
-        self::register_vendors();
+        self::register_suppliers();
         self::register_category_meta();
     }
 
@@ -272,24 +272,24 @@ class FPC_Taxonomies {
     }
 
     /**
-     * Register Vendors taxonomy (non-hierarchical)
+     * Register Suppliers taxonomy (non-hierarchical)
      */
-    private static function register_vendors() {
+    private static function register_suppliers() {
         $labels = array(
-            'name'                       => _x('Vendors', 'Taxonomy General Name', 'farbest-catalog'),
-            'singular_name'              => _x('Vendor', 'Taxonomy Singular Name', 'farbest-catalog'),
-            'menu_name'                  => __('Vendors', 'farbest-catalog'),
-            'all_items'                  => __('All Vendors', 'farbest-catalog'),
-            'new_item_name'              => __('New Vendor Name', 'farbest-catalog'),
-            'add_new_item'               => __('Add New Vendor', 'farbest-catalog'),
-            'edit_item'                  => __('Edit Vendor', 'farbest-catalog'),
-            'update_item'                => __('Update Vendor', 'farbest-catalog'),
-            'view_item'                  => __('View Vendor', 'farbest-catalog'),
-            'separate_items_with_commas' => __('Separate vendors with commas', 'farbest-catalog'),
-            'add_or_remove_items'        => __('Add or remove vendors', 'farbest-catalog'),
+            'name'                       => _x('Suppliers', 'Taxonomy General Name', 'farbest-catalog'),
+            'singular_name'              => _x('Supplier', 'Taxonomy Singular Name', 'farbest-catalog'),
+            'menu_name'                  => __('Suppliers', 'farbest-catalog'),
+            'all_items'                  => __('All Suppliers', 'farbest-catalog'),
+            'new_item_name'              => __('New Supplier Name', 'farbest-catalog'),
+            'add_new_item'               => __('Add New Supplier', 'farbest-catalog'),
+            'edit_item'                  => __('Edit Supplier', 'farbest-catalog'),
+            'update_item'                => __('Update Supplier', 'farbest-catalog'),
+            'view_item'                  => __('View Supplier', 'farbest-catalog'),
+            'separate_items_with_commas' => __('Separate suppliers with commas', 'farbest-catalog'),
+            'add_or_remove_items'        => __('Add or remove suppliers', 'farbest-catalog'),
             'choose_from_most_used'      => __('Choose from the most used', 'farbest-catalog'),
-            'popular_items'              => __('Popular Vendors', 'farbest-catalog'),
-            'search_items'               => __('Search Vendors', 'farbest-catalog'),
+            'popular_items'              => __('Popular Suppliers', 'farbest-catalog'),
+            'search_items'               => __('Search Suppliers', 'farbest-catalog'),
             'not_found'                  => __('Not Found', 'farbest-catalog'),
         );
 
@@ -306,7 +306,7 @@ class FPC_Taxonomies {
             'rewrite'           => false,
         );
 
-        register_taxonomy('fpc_vendor', array('fpc_ingredient'), $args);
+        register_taxonomy('fpc_supplier', array('fpc_ingredient'), $args);
     }
 
 }

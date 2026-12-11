@@ -1,14 +1,14 @@
 {
-    "key": "group_vendor_fields",
-    "title": "Vendor Details",
+    "key": "group_supplier_fields",
+    "title": "Supplier Details",
     "fields": [
         {
-            "key": "field_vendor_logo",
-            "label": "Vendor Logo",
-            "name": "vendor_logo",
+            "key": "field_supplier_logo",
+            "label": "Supplier Logo",
+            "name": "supplier_logo",
             "aria-label": "",
             "type": "image",
-            "instructions": "Upload the vendor logo (transparent PNG or SVG preferred)",
+            "instructions": "Upload the supplier logo (transparent PNG or SVG preferred)",
             "required": 0,
             "conditional_logic": false,
             "wrapper": {
@@ -28,9 +28,9 @@
             "mime_types": ""
         },
         {
-            "key": "field_vendor_text",
+            "key": "field_supplier_text",
             "label": "Tagline",
-            "name": "vendor_text",
+            "name": "supplier_text",
             "aria-label": "",
             "type": "text",
             "instructions": "Short line of text displayed beside the logo (e.g. \"Exclusive distributor\")",
@@ -49,12 +49,12 @@
             "append": ""
         },
         {
-            "key": "field_vendor_url",
-            "label": "Vendor Website",
-            "name": "vendor_url",
+            "key": "field_supplier_url",
+            "label": "Supplier Website",
+            "name": "supplier_url",
             "aria-label": "",
             "type": "url",
-            "instructions": "Vendor's website (full address, e.g. https://example.com). Used to link the logo in vendor banners.",
+            "instructions": "Supplier's website (full address, e.g. https://example.com). Used to link the logo in supplier banners.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -71,7 +71,7 @@
             {
                 "param": "taxonomy",
                 "operator": "==",
-                "value": "fpc_vendor"
+                "value": "fpc_supplier"
             }
         ]
     ],
@@ -87,5 +87,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1794947884
+    "modified": 1797015659
 }
