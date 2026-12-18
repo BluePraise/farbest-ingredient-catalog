@@ -71,6 +71,95 @@
   background: transparent;
 }
 
+/* - Child-category filter box (1.16.0) ------------------------------------
+   Auto-appears above the filters bar when an active parent category has
+   children of its own (category archives + landing page after picking a
+   parent). See ChildCategoryBox in ProductGrid.js. */
+
+.fpc-child-category-box {
+  margin: 20px 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(var(--fpc-primary-rgb), 0.35);
+  border-radius: 5px;
+  background: rgba(var(--fpc-primary-rgb), 0.04);
+}
+
+.fpc-child-category-box-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.fpc-child-category-box-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fpc-moss);
+}
+
+.fpc-child-category-clear {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 13px;
+  text-decoration: underline;
+  color: var(--fpc-primary);
+}
+
+.fpc-child-category-clear:hover,
+.fpc-child-category-clear:focus {
+  color: var(--fpc-teal);
+}
+
+.fpc-child-category-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+
+.fpc-child-category-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--fpc-teal);
+  margin: 0;
+}
+
+.fpc-child-category-option.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fpc-child-category-option input[type='checkbox'] {
+  accent-color: var(--fpc-primary);
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.fpc-child-category-option-name {
+  font-weight: 500;
+}
+
+.fpc-child-category-option-count {
+  color: var(--fpc-secondary);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .fpc-child-category-box {
+    padding: 14px 16px;
+  }
+  .fpc-child-category-options {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
 .fpc-filters-bar {
   margin: 20px 0;
 }

@@ -343,9 +343,22 @@ if ($ingredient_id) :
                 </div>
             <?php endif; ?>
 
-            <!-- Related products: same category, excludes current, show_on_card cert logos -->
+            <!-- Related products: same category, excludes current, show_on_card cert logos.
+                 The category is the ingredient's MOST SPECIFIC one (deepest in the
+                 tree) — same rule FPC_Icons::most_specific_category() applies —
+                 not $categories[0], which is whichever term the DB returns first.
+                 Otherwise a Soy ingredient (Plant Protein + Soy Protein) could
+                 headline "More Plant Protein Products". -->
             <?php
-            $related_category = ! empty($categories) ? $categories[0] : null;
+            $related_category = null;
+            $related_depth    = -1;
+            foreach ($categories as $candidate) {
+                $depth = count(get_ancestors($candidate->term_id, 'fpc_category', 'taxonomy'));
+                if ($depth > $related_depth) {
+                    $related_category = $candidate;
+                    $related_depth    = $depth;
+                }
+            }
 
             if ($related_category) :
                 $related_query = new WP_Query(array(

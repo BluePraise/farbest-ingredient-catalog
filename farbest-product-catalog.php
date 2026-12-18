@@ -3,7 +3,7 @@
  * Plugin Name: Farbest Product Catalog
  * Plugin URI: https://farbest.com
  * Description: Custom product catalog solution replacing WooCommerce with advanced filtering and contact form integration
- * Version: 1.15.0
+ * Version: 1.17.1
  * Author: BeckerGuerry
  * Author URI: https://beckerguerry.com
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('FPC_VERSION', '1.14.0');
+define('FPC_VERSION', '1.17.1');
 define('FPC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FPC_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('FPC_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -85,6 +85,10 @@ class Farbest_Product_Catalog {
 
         // URL routing under /ingredients/ (registers its own init hooks)
         FPC_Rewrites::init();
+
+        // One-time vendor -> supplier data migration. Registered at load time on purpose:
+        // it hooks `init` at priority 0, which is too late if added from inside an init callback.
+        FPC_Supplier_Migration::init();
 
         // Initialization
         add_action('plugins_loaded', array($this, 'init_acf_fields'));
@@ -177,9 +181,6 @@ class Farbest_Product_Catalog {
 
         // Supplier banner shortcode
         FPC_Suppliers::init();
-
-        // One-time vendor -> supplier data migration (1.14.0)
-        FPC_Supplier_Migration::init();
 
         // Initialize email routing
         FPC_Email_Routing::init();
@@ -389,8 +390,9 @@ class Farbest_Product_Catalog {
 
         if (!empty($params['categories'])) {
             $category_slugs = array_filter(array_map('sanitize_text_field', explode(',', $params['categories'])));
-            // One clause per slug so multiple picks AND together (narrow),
-            // while include_children still lets a parent match its children.
+            // Clauses from category_clauses(): unrelated picks AND together
+            // (narrow); a parent plus its own picked children folds into one
+            // union clause.
             foreach ($this->category_clauses($category_slugs) as $category_clause) {
                 $tax_query[] = $category_clause;
             }
@@ -485,15 +487,71 @@ class Farbest_Product_Catalog {
     }
 
     /**
-     * One tax_query clause per category slug, so multiple category picks AND
-     * together (narrow). include_children lets a parent match its child terms.
+     * tax_query clauses for the selected category slugs.
+     *
+     * Base rule: one clause per slug, so multiple picks AND together (narrow),
+     * while include_children lets a parent match its child terms.
+     *
+     * Exception — the child-category filter box (ChildCategoryBox): a parent
+     * selected together with one or more of its OWN direct children folds into
+     * a single IN clause over just those children (they all live inside the
+     * parent subtree, so the parent term is redundant). Checking Rice Protein
+     * and Pea Protein under Dairy Protein therefore means "either", not the
+     * (almost always empty) intersection. Unrelated picks still AND with the
+     * folded clause.
+     *
+     * Facet mode ($facet_mode, used by compute_facets() for the category
+     * facet's own counts): the folded clause scopes to the parent's whole
+     * subtree (terms = the parent slug, include_children) instead of the
+     * child union. The child-category box then shows every child of the
+     * active parent with counts inside that parent, so sibling children stay
+     * selectable after one is checked — the union clause would zero their
+     * counts and gray them out.
      *
      * @param string[] $slugs fpc_category slugs.
+     * @param bool     $facet_mode Scope folded parent+children picks to the parent.
      * @return array[] tax_query clauses.
      */
-    private function category_clauses(array $slugs) {
-        $clauses = array();
+    private function category_clauses(array $slugs, $facet_mode = false) {
+        $terms = array();
         foreach (array_values(array_unique($slugs)) as $slug) {
+            $term = get_term_by('slug', $slug, 'fpc_category');
+            if ($term && !is_wp_error($term)) {
+                $terms[$slug] = $term;
+            }
+        }
+
+        $clauses  = array();
+        $consumed = array();
+
+        foreach ($terms as $slug => $term) {
+            if (isset($consumed[$slug])) {
+                continue;
+            }
+
+            // This term's own direct children among the selected slugs.
+            $child_slugs = array();
+            foreach ($terms as $other_slug => $other) {
+                if ((int) $other->parent === (int) $term->term_id) {
+                    $child_slugs[] = $other_slug;
+                }
+            }
+
+            if (!empty($child_slugs)) {
+                // Fold the parent + its picked children into one union clause.
+                $consumed[$slug] = true;
+                foreach ($child_slugs as $child_slug) {
+                    $consumed[$child_slug] = true;
+                }
+                $clauses[] = array(
+                    'taxonomy'         => 'fpc_category',
+                    'field'            => 'slug',
+                    'terms'            => $facet_mode ? array($slug) : $child_slugs,
+                    'include_children' => true,
+                );
+                continue;
+            }
+
             $clauses[] = array(
                 'taxonomy'         => 'fpc_category',
                 'field'            => 'slug',
@@ -501,6 +559,7 @@ class Farbest_Product_Catalog {
                 'include_children' => true,
             );
         }
+
         return $clauses;
     }
 
@@ -516,6 +575,8 @@ class Farbest_Product_Catalog {
      *
      * Exception: categories AND together, so the category facet also applies its
      * own selection — only categories that co-occur with the picks stay counted.
+     * (A parent plus its own picked children folds into one union clause; see
+     * category_clauses().)
      *
      * @param array $params Request params (categories, claims, certifications, applications, search).
      * @return array Map of facet key => ( term slug => count ).
@@ -540,8 +601,10 @@ class Farbest_Product_Catalog {
                 continue;
             }
             if ($taxonomy === 'fpc_category') {
-                // List of clauses: categories AND together.
-                $clauses[$key] = $this->category_clauses($slugs);
+                // List of clauses: categories AND together. Facet mode scopes
+                // a folded parent+children pick to the parent subtree so the
+                // child-category box keeps sibling children selectable.
+                $clauses[$key] = $this->category_clauses($slugs, true);
                 continue;
             }
             $clauses[$key] = array(array(

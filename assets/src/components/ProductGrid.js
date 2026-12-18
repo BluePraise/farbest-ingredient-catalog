@@ -2,8 +2,8 @@
  * Ingredient Grid Component
  * Orchestrates filtering, sorting, view toggle, and pagination.
  */
-import { useState, useEffect, Fragment } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { useState, useEffect, useMemo, Fragment } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import ProductFilter from './ProductFilter';
 import ProductSearch from './ProductSearch';
@@ -146,6 +146,90 @@ const IngredientGrid = ({ initialCategory = '', showSearch = true }) => {
     };
 
 
+    // ── Child-category filter box (1.16.0) ─────────────────────────────────
+    // Find the first active parent category that has children of its own.
+    // The parent can come from initialCategory (category archive) or from a
+    // pick in the Ingredients dropdown (landing page).
+    const childBox = useMemo(() => {
+        if (!optionsLoaded) return null;
+        const allCats = filterOptions.categories || [];
+        const bySlug = Object.fromEntries(allCats.map((c) => [c.slug, c]));
+        const byId = Object.fromEntries(allCats.map((c) => [c.id, c]));
+
+        const activeParents = filters.selected.categories
+            .map((slug) => bySlug[slug])
+            .filter(Boolean);
+
+        for (const parent of activeParents) {
+            const kids = (filterOptions.categories || [])
+                .filter((c) => c.parent_id === parent.id);
+            if (kids.length > 0) {
+                return { parent, children: kids };
+            }
+        }
+        return null;
+    }, [filters.selected.categories, filterOptions, optionsLoaded]);
+
+    /**
+     * Toggle one child of the active parent. Keeps the parent slug in the
+     * filter so pills/dropdown show the scope; the backend folds the
+     * parent+child pair into a single clause (narrow to the child; multiple
+     * children union).
+     */
+    const handleToggleChildCategory = (parentSlug, childSlug, wasChecked) => {
+        setFilters((f) => {
+            // Only the CHILD slug is ever stripped here — the parent must
+            // survive an uncheck so the page stays put and shows the full
+            // parent category (round-2 feedback). Checking re-adds the child,
+            // and the parent too if it is somehow absent — exactly once each,
+            // which is what the round-1 handler got wrong.
+            const without = f.selected.categories.filter((s) => s !== childSlug);
+            const next = wasChecked
+                ? without
+                : without.includes(parentSlug)
+                    ? [...without, childSlug]
+                    : [parentSlug, ...without, childSlug];
+            return {
+                ...f,
+                selected: { ...f.selected, categories: next },
+                page: 1,
+            };
+        });
+    };
+
+    /**
+     * Clear the whole parent category (and any of its children) from the
+     * filter. On a taxonomy archive the PHP-rendered hero cannot follow React
+     * state, so navigate to the base archive URL instead — mirroring Reset.
+     */
+    const handleClearParentCategory = () => {
+        const { parent } = childBox || {};
+        if (!parent) return;
+
+        if (initialCategory && window.fpcData && window.fpcData.archiveUrl) {
+            showPageLoader();
+            window.location.href = window.fpcData.archiveUrl;
+            return;
+        }
+
+        setFilters((f) => {
+            // Take the parent's picked children along — otherwise they linger
+            // as orphaned pills while the box (keyed on the active parent)
+            // disappears with it.
+            const kids = ((childBox && childBox.children) || []).map((c) => c.slug);
+            return {
+                ...f,
+                selected: {
+                    ...f.selected,
+                    categories: f.selected.categories.filter(
+                        (s) => s !== parent.slug && !kids.includes(s)
+                    ),
+                },
+                page: 1,
+            };
+        });
+    };
+
     const hasActiveFilters =
         filters.selected.categories.length > 0 ||
         filters.selected.claims.length > 0 ||
@@ -182,15 +266,36 @@ const IngredientGrid = ({ initialCategory = '', showSearch = true }) => {
     }
 
     const handleRemovePill = (type, slug) => {
-        // On a taxonomy archive page the hero is PHP-rendered and won't update via
-        // React state alone — navigate to the base archive (same as Reset) when the
-        // category filter is cleared so the page title stays in sync.
-        if (type === 'categories' && initialCategory && window.fpcData && window.fpcData.archiveUrl) {
+        // On a taxonomy archive the hero is PHP-rendered from the archive's own
+        // term and won't follow React state — so ONLY removing that parent slug
+        // navigates to the base archive (same as Reset). Removing anything else
+        // (a child-category pill, a claim, ...) stays right here and just
+        // updates the filter.
+        if (
+            type === 'categories' &&
+            slug === initialCategory &&
+            window.fpcData &&
+            window.fpcData.archiveUrl
+        ) {
             showPageLoader();
             window.location.href = window.fpcData.archiveUrl;
             return;
         }
-        const next = { ...filters.selected, [type]: filters.selected[type].filter((s) => s !== slug) };
+        let removed = filters.selected[type].filter((s) => s !== slug);
+        // Removing a parent category takes its picked children with it --
+        // otherwise the child would linger as an orphaned filter while the
+        // child-category box (which keys off the active parent) disappears.
+        if (type === 'categories') {
+            const allCats = filterOptions.categories || [];
+            const target = allCats.find((c) => c.slug === slug);
+            if (target) {
+                removed = removed.filter((s) => {
+                    const c = allCats.find((x) => x.slug === s);
+                    return !(c && c.parent_id === target.id);
+                });
+            }
+        }
+        const next = { ...filters.selected, [type]: removed };
         handleFilterChange(next);
     };
 
@@ -226,6 +331,21 @@ const IngredientGrid = ({ initialCategory = '', showSearch = true }) => {
                     filterOptions={filterOptions}
                     onRemove={handleRemovePill}
                     onReset={handleReset}
+                />
+            )}
+
+            {/* Child-category box — appears automatically when an active
+                parent category has children (category archives + landing page
+                after picking a parent). Sits below the active-filter pills.
+                See ChildCategoryBox. */}
+            {optionsLoaded && childBox && (
+                <ChildCategoryBox
+                    parent={childBox.parent}
+                    children={childBox.children}
+                    selectedCategories={filters.selected.categories}
+                    onToggleChild={handleToggleChildCategory}
+                    onClearParent={handleClearParentCategory}
+                    facetCounts={facetCounts}
                 />
             )}
 
@@ -305,6 +425,99 @@ const IngredientGrid = ({ initialCategory = '', showSearch = true }) => {
                     </div>
                 )
             )}
+        </div>
+    );
+};
+
+/**
+ * ChildCategoryBox — checkbox box listing the direct children of an active
+ * parent category (added in 1.16.0).
+ *
+ * Shows automatically whenever the category filter contains a parent that has
+ * children of its own — both on parent category archives (where the parent
+ * comes from initialCategory) and on the landing page after picking a parent
+ * in the Ingredients dropdown.
+ *
+ * Behavior:
+ *   - Unchecked: the filter keeps just the parent slug, so results show the
+ *     whole parent category, exactly as before this box existed.
+ *   - One child checked: filter becomes parent + child. The backend
+ *     (category_clauses()) folds that pair into a single clause scoped to the
+ *     child, so results narrow to just that child.
+ *   - Several children checked: parent + all of them. The backend unions the
+ *     children ("any of them"), because intersection of siblings is almost
+ *     always empty — Rice OR Pea, not Rice AND Pea.
+ *
+ * Also offers a "Clear category" action. On a taxonomy archive the hero is
+ * PHP-rendered and React state cannot update it, so clearing navigates to the
+ * base archive URL (same behavior as Reset elsewhere in this file).
+ *
+ * The child boxes only consider ONE active parent. If multiple parents with
+ * children are somehow active, the first takes precedence for the box; the
+ * backend still folds whichever pairs exist.
+ */
+const ChildCategoryBox = ({
+    parent,
+    children,
+    selectedCategories,
+    onToggleChild,
+    onClearParent,
+    facetCounts,
+}) => {
+    const counts = (facetCounts && facetCounts.categories) || null;
+
+    const toggle = (slug) => {
+        onToggleChild(parent.slug, slug, selectedCategories.includes(slug));
+    };
+
+    return (
+        <div className="fpc-child-category-box" role="group"
+            aria-label={sprintf(
+                /* translators: %s: parent category name */
+                __('Filter %s by type', 'farbest-catalog'),
+                decodeHtmlEntities(parent.name)
+            )}
+        >
+            <div className="fpc-child-category-box-header">
+                <span className="fpc-child-category-box-title">
+                    {sprintf(
+                        /* translators: %s: parent category name */
+                        __('Narrow your %s search:', 'farbest-catalog'),
+                        decodeHtmlEntities(parent.name)
+                    )}
+                </span>
+                <button
+                    type="button"
+                    className="fpc-child-category-clear"
+                    onClick={onClearParent}
+                >
+                    {__('Clear category', 'farbest-catalog')}
+                </button>
+            </div>
+            <div className="fpc-child-category-options">
+                {children.map((child) => {
+                    const isChecked = selectedCategories.includes(child.slug);
+                    const count = counts == null ? (child.count || 0) : (counts[child.slug] || 0);
+                    const available = counts == null || isChecked || count > 0;
+                    return (
+                        <label
+                            key={child.slug}
+                            className={`fpc-child-category-option${!available ? ' disabled' : ''}`}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={isChecked}
+                                disabled={!available}
+                                onChange={() => toggle(child.slug)}
+                            />
+                            <span className="fpc-child-category-option-name">
+                                {decodeHtmlEntities(child.name)}
+                            </span>
+                            <span className="fpc-child-category-option-count">({count})</span>
+                        </label>
+                    );
+                })}
+            </div>
         </div>
     );
 };

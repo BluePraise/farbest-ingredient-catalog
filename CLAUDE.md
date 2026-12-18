@@ -43,6 +43,25 @@ Base: `/wp-json/farbest/v1/`
 - `ProductSearch.js` — Debounced search input (500ms), calls `onSearch()` callback
 - Filter state shape: `{ selected: { categories[], claims[], certifications[], applications[] }, search, orderby, order, page }`
 
+### Child-category filter box (1.16.0)
+When the active filter contains a parent category that has children of its own,
+a checkbox box (`ChildCategoryBox` in `ProductGrid.js`) lists those children —
+automatically, both on parent category archives (`initialCategory`) and on the
+ingredients landing page after a parent is picked in the Ingredients dropdown.
+Checking a child sends `categories = parent,child,...`; `category_clauses()`
+folds a parent plus its own picked children into a single `IN` clause
+(union/OR), while unrelated category picks still AND together. One checked
+child narrows to that child; several checked children mean "any of them".
+The box's "Clear category" removes the parent (and its children) from the
+filter — on category archives it navigates to the archive URL so the
+PHP-rendered hero stays in sync (same as Reset).
+
+Sibling children stay selectable after one is checked: the category facet
+computes its own counts with `category_clauses($slugs, $facet_mode = true)`,
+which scopes a folded parent+children pick to the parent's whole subtree, so
+every child of the active parent keeps a parent-scoped count. Unchecking the
+last checked child keeps the parent active — same page, full parent results.
+
 ## ACF Fields
 
 Field groups are **ACF Local JSON** in `acf-json/` — one `group_*.json` per group. They used to be
@@ -140,6 +159,17 @@ CTA button:     #b5b800  (lime green)
 Light beige bg: #f2efe9
 Warm grey text: #383838
 ```
+
+### Changelog
+- **1.17.1** - Related-products section on the single-ingredient page now uses
+  the ingredient's most specific category (deepest in the fpc_category
+  tree) instead of $categories[0] (whichever term the DB returned first).
+  A Soy ingredient (Plant Protein + Soy Protein) therefore headlines
+  "More Soy Protein Products" and links its footer button to the Soy
+  archive. Mirrors FPC_Icons::most_specific_category(). The breadcrumb
+  (line ~105) still uses $categories[0] - change only if it proves wrong.
+- **1.17.0** - Child-category filter box (ChildCategoryBox in
+  ProductGrid.js); union semantics in category_clauses().
 
 ## Versioning
 When bumping the plugin version, update it in **all three places** — they must stay in sync:
